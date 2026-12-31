@@ -1,0 +1,19 @@
+# Google Colab (T4 GPU) dependencies — same library pins as requirements.txt, EXCEPT torch.
+# Colab ships a CUDA-matched PyTorch build; reinstalling torch from PyPI can break GPU/CUDA alignment.
+# Before training on Colab, verify: torch.cuda.is_available() == True and torch.__version__ >= 2.6.0
+# (accelerate==1.16.0 requires torch>=2.6.0). Only install torch==2.9.1 on Colab if its preinstalled
+# version is older than 2.6.0, using Colab's matching CUDA wheel index if needed.
+transformers==5.27.1
+datasets==5.2.0
+peft==0.22.0
+accelerate==1.16.0
+evaluate==0.4.6
+safetensors==0.8.0
+huggingface-hub==2.8.0
+tokenizers==0.23.3
+PyYAML==6.0.5
+numpy==2.5.5
+pandas==3.1.2
+matplotlib==3.11.2
+tensorboard==2.22.0
+pytest==9.2.0

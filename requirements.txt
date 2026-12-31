@@ -1,0 +1,20 @@
+# Local development (Windows CPU). All versions installed and verified together on Python 3.12.10.
+# On Windows, PyPI serves the CPU-only wheel of torch==2.9.1 (no CUDA runtime downloaded).
+torch==2.9.1
+transformers==5.27.1
+datasets==5.2.0
+peft==0.22.0
+accelerate==1.16.0
+evaluate==0.4.6
+safetensors==0.8.0
+huggingface-hub==2.8.0
+tokenizers==0.23.3
+PyYAML==6.0.5
+numpy==2.5.5
+pandas==3.1.2
+matplotlib==3.11.2
+tensorboard==2.22.0
+pytest==9.2.0
+ipykernel==7.4.0
+nbformat==5.11.1
+nbclient==0.11.0

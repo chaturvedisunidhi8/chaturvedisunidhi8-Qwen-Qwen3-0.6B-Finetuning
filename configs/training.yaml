@@ -1,0 +1,69 @@
+# Phase 4-7: model, training (Trainer + PEFT) and generation settings
+model:
+  name: "Qwen/Qwen3-0.6B"
+  revision: "main"                  # Phase 5/6 records resolved commit SHA in run_metadata.json
+  trust_remote_code: false
+
+# Precision defaults are safe for local CPU. For Colab T4 GPU (Phases 4-7) use configs/training_colab.yaml,
+# which sets fp16: true, bf16: false, use_cpu: false and stores checkpoints in Google Drive.
+# T4 is Turing architecture (no native BF16), so FP16 is required for half precision.
+training:
+  output_dir: "outputs/lora-run-01"
+  num_train_epochs: 1.0
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 8    # effective batch size = 2 x 8 = 16
+  learning_rate: 1.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_steps: 10                  # warmup_steps verified in transformers 5.27.1 (no warmup_ratio arg)
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  gradient_checkpointing: true
+  optim: "adamw_torch"
+  fp16: false
+  bf16: false
+  use_cpu: true                     # local dev default; set false on cloud GPU
+  logging_steps: 10
+  eval_strategy: "epoch"            # verified TrainingArguments field name
+  save_strategy: "epoch"
+  save_total_limit: 2
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+  report_to:
+    - "tensorboard"
+  seed: 42
+  data_seed: 42
+  remove_unused_columns: false
+
+# Identical generation settings for Phase 4 baseline and Phase 7 fine-tuned evaluation
+generation:
+  max_new_tokens: 256
+  do_sample: false
+  temperature: null                 # only set non-null if do_sample is switched to true
+  top_p: null
+  repetition_penalty: 1.0
+  enable_thinking: false            # must match training formatting choice
+
+evaluation:
+  max_test_examples: 250            # capped at size of locked test split; never tune on test
+  batch_size: 4
+  rubric:
+    - instruction_adherence
+    - correctness
+    - relevance
+    - completeness
+    - clarity
+    - unsupported_claims
+
+paths:
+  train_file: "data/processed/train.jsonl"
+  validation_file: "data/processed/validation.jsonl"
+  test_file: "data/processed/test.jsonl"
+  best_adapter_dir: "outputs/lora-run-01/best_adapter"
+  baseline_outputs: "outputs/evaluation/baseline_outputs.jsonl"
+  finetuned_outputs: "outputs/evaluation/finetuned_outputs.jsonl"
+  comparison_outputs: "outputs/evaluation/comparison_outputs.jsonl"
+  baseline_report: "qwen3-text-finetuning/reports/baseline_report.md"
+  final_report: "qwen3-text-finetuning/reports/final_evaluation.md"
+  failure_cases_report: "qwen3-text-finetuning/reports/failure_cases.md"

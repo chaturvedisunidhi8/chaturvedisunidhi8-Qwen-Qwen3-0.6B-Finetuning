@@ -1,0 +1,590 @@
+{
+  "dataset_name": "databricks/databricks-dolly-15k",
+  "requested_revision": "main",
+  "resolved_revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+  "load_revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+  "num_examples": 15011,
+  "columns": [
+    "instruction",
+    "context",
+    "response",
+    "category"
+  ],
+  "expected_columns": [
+    "instruction",
+    "context",
+    "response",
+    "category"
+  ],
+  "raw_file": "data/raw/databricks-dolly-15k.jsonl",
+  "raw_sha256": "672e0a62964d4bda9f8fa9a7d4c13632f864fcb923f7b3d971272ee283b875d9",
+  "downloaded_at_utc": "2026-12-28T16:32:24.604998+00:00",
+  "license": "CC BY-SA 3.0",
+  "manifest_schema_version": 2,
+  "attribution": {
+    "dataset_credit": "Databricks",
+    "context_source_credit": "Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "share_alike_notice": "Adapted subsets redistributed to others must carry CC BY-SA 3.0 obligations and credit Databricks and Wikipedia."
+  },
+  "seed": 42,
+  "random_seed": 42,
+  "processed_at_utc": "2026-12-29T17:08:15.889272+00:00",
+  "processing_date": "2026-12-29",
+  "processing_date_utc": "2026-12-29T17:08:15.889272+00:00",
+  "interim_cleaned_file": "data/interim/cleaned_dataset.jsonl",
+  "interim_cleaned_sha256": "430f971ed91401af5d20ca0ce90bb78fd1f7fd7073dc032c0b29c02cbf939760",
+  "interim_cleaned_rows": 14994,
+  "filtering_rules": [
+    {
+      "rule_id": "R01_invalid_json_or_non_object",
+      "stage": "row_validation",
+      "enabled": true,
+      "description": "Remove lines that are not valid JSON objects (dicts), including malformed JSON lines and non-object JSON values.",
+      "parameters": {},
+      "input_rows": 15011,
+      "dropped": 0,
+      "remaining_rows": 15011
+    },
+    {
+      "rule_id": "R02_missing_or_non_string_field",
+      "stage": "row_validation",
+      "enabled": true,
+      "description": "Remove rows missing string `instruction` or `response`, or with non-string non-null `context`/`category`. Null/missing `context` is allowed and treated as absent.",
+      "parameters": {
+        "required_string_fields": [
+          "instruction",
+          "response"
+        ]
+      },
+      "input_rows": 15011,
+      "dropped": 0,
+      "remaining_rows": 15011
+    },
+    {
+      "rule_id": "R03_empty_instruction",
+      "stage": "post_normalization_filter",
+      "enabled": true,
+      "description": "Remove rows whose instruction is empty or whitespace-only after whitespace normalization.",
+      "parameters": {
+        "drop_empty_instruction": true
+      },
+      "input_rows": 15011,
+      "dropped": 0,
+      "remaining_rows": 15011
+    },
+    {
+      "rule_id": "R04_empty_response",
+      "stage": "post_normalization_filter",
+      "enabled": true,
+      "description": "Remove rows whose response is empty or whitespace-only after whitespace normalization.",
+      "parameters": {
+        "drop_empty_response": true
+      },
+      "input_rows": 15011,
+      "dropped": 0,
+      "remaining_rows": 15011
+    },
+    {
+      "rule_id": "R05_instruction_below_min_chars",
+      "stage": "post_normalization_filter",
+      "enabled": true,
+      "description": "Remove rows with normalized instruction length < 3 characters.",
+      "parameters": {
+        "min_instruction_chars": 3
+      },
+      "input_rows": 15011,
+      "dropped": 0,
+      "remaining_rows": 15011
+    },
+    {
+      "rule_id": "R06_response_below_min_chars",
+      "stage": "post_normalization_filter",
+      "enabled": true,
+      "description": "Remove rows with normalized response length < 1 characters (short valid answers like '5' or 'No' are kept when >= 1).",
+      "parameters": {
+        "min_response_chars": 1
+      },
+      "input_rows": 15011,
+      "dropped": 0,
+      "remaining_rows": 15011
+    },
+    {
+      "rule_id": "R07_empty_category",
+      "stage": "category_policy",
+      "enabled": false,
+      "description": "Relabel blank category to 'unknown' (drop_empty_category=false, so no rows are dropped for this rule).",
+      "parameters": {
+        "drop_empty_category": false,
+        "empty_category_label_when_kept": "unknown"
+      },
+      "input_rows": 15011,
+      "dropped": 0,
+      "remaining_rows": 15011
+    },
+    {
+      "rule_id": "R08_exact_normalized_duplicate",
+      "stage": "exact_deduplication",
+      "enabled": true,
+      "description": "Remove duplicate rows sharing the same normalized (instruction, context, response) key, keeping the first row in original file order. Key normalization never alters stored text.",
+      "parameters": {
+        "remove_exact_duplicates": true,
+        "key": "normalize_text(instruction) + NUL + normalize_text(context) + NUL + normalize_text(response)",
+        "normalization_for_key_only": "lowercase, non-alphanumeric -> space, collapse whitespace"
+      },
+      "input_rows": 15011,
+      "dropped": 17,
+      "remaining_rows": 14994
+    },
+    {
+      "rule_id": "S01_near_duplicate_dedup",
+      "stage": "pre_split_deduplication",
+      "enabled": true,
+      "description": "Remove near-duplicate rows before splitting by keeping one representative per connected component of (a) word-4-gram shingle Jaccard >= threshold on normalized (instruction + response) and (b) identical normalized (instruction, response) pairs. Never deduplicates on instruction alone.",
+      "parameters": {
+        "jaccard_threshold": 0.8,
+        "shingle_size": 4,
+        "max_shingle_df": 100,
+        "min_shingle_overlap": 2,
+        "dedup_normalized_instruction_response_pairs": true
+      },
+      "input_rows": 14994,
+      "dropped": 15,
+      "remaining_rows": 14979,
+      "near_duplicate_pairs_found": 16,
+      "identical_normalized_pair_links": 0,
+      "clusters_reduced_to_single_representative": 14
+    },
+    {
+      "rule_id": "S02_overlength_conversation_filter",
+      "stage": "pre_split_length_filter",
+      "enabled": true,
+      "policy": "drop_overlength_before_split",
+      "description": "Drop full conversations (prompt + assistant response + template boundary tokens) whose token length exceeds max_seq_length BEFORE subset sampling and splitting. This guarantees assistant responses are never truncated mid-answer in the saved training data.",
+      "parameters": {
+        "max_seq_length": 1024,
+        "tokenizer_name": "Qwen/Qwen3-0.6B",
+        "enable_thinking": false
+      },
+      "input_rows": 14979,
+      "dropped": 206,
+      "remaining_rows": 14773,
+      "kept_sequence_tokens": {
+        "min": 16,
+        "mean": 170.49,
+        "median": 114.0,
+        "p95": 508.0,
+        "max": 1022
+      },
+      "dropped_sequence_tokens": {
+        "min": 1029,
+        "max": 8558
+      }
+    },
+    {
+      "rule_id": "S03_stratified_curated_subset",
+      "stage": "subset_selection",
+      "enabled": true,
+      "description": "Select up to max_curated_examples stratified by category (proportional largest-remainder quotas) using the fixed seed. This is subset selection, not a quality deletion.",
+      "parameters": {
+        "max_curated_examples": 5000,
+        "seed": 42
+      },
+      "input_rows": 14773,
+      "dropped": 9773,
+      "remaining_rows": 5000
+    }
+  ],
+  "cleaning_rules_documentation": {
+    "documentation_locations": [
+      "src/data/clean_dataset.py module docstring and rule_definitions()",
+      "configs/data.yaml cleaning section",
+      "reports/data_preparation_report.md"
+    ],
+    "sequential_rule_order_guarantee": "Each dropped row is counted once under the first rule it fails; sum(rule.dropped) == total_rows_dropped.",
+    "normalization": {
+      "description": "Whitespace hygiene only (line endings, NBSP, trailing spaces on lines, excessive blank lines, outer strip). Inner code indentation, single line breaks, wording, casing and punctuation are preserved.",
+      "collapse_inner_whitespace_enabled": false,
+      "rows_reaching_normalization": 15011,
+      "rows_modified_by_any_whitespace_rule": 1350,
+      "non_exclusive_change_counts": {
+        "line_endings_normalized": 0,
+        "nbsp_normalized": 145,
+        "trailing_line_spaces_removed": 1218,
+        "excess_newlines_collapsed": 80,
+        "outer_whitespace_stripped": 0,
+        "inner_whitespace_collapsed": 0
+      },
+      "non_rewriting_guarantee": "No response or instruction is ever rewritten for grammar, style, factuality, casing or punctuation."
+    },
+    "non_rewriting_guarantee": "Responses are never rewritten to look better; only documented whitespace normalization is applied."
+  },
+  "pipeline_stage_counts": {
+    "raw_input": 15011,
+    "after_step_4_1_cleaning": 14994,
+    "after_near_duplicate_dedup": 14979,
+    "after_overlength_filter": 14773,
+    "curated_subset": 5000,
+    "train": 4500,
+    "validation": 250,
+    "test": 250
+  },
+  "subset_selection": {
+    "method": "stratified by category (proportional largest-remainder quotas, seeded shuffle within each category)",
+    "seed": 42,
+    "target_examples": 5000,
+    "requested_target_capped_to_pool": 5000,
+    "actual_examples": 5000,
+    "pool_before_sampling": 14773,
+    "per_category": {
+      "brainstorming": {
+        "pool_examples": 1762,
+        "quota": 596,
+        "selected_examples": 596,
+        "pool_share": 0.119272,
+        "subset_share": 0.1192
+      },
+      "classification": {
+        "pool_examples": 2133,
+        "quota": 722,
+        "selected_examples": 722,
+        "pool_share": 0.144385,
+        "subset_share": 0.1444
+      },
+      "closed_qa": {
+        "pool_examples": 1711,
+        "quota": 579,
+        "selected_examples": 579,
+        "pool_share": 0.115819,
+        "subset_share": 0.1158
+      },
+      "creative_writing": {
+        "pool_examples": 696,
+        "quota": 236,
+        "selected_examples": 236,
+        "pool_share": 0.047113,
+        "subset_share": 0.0472
+      },
+      "general_qa": {
+        "pool_examples": 2179,
+        "quota": 738,
+        "selected_examples": 738,
+        "pool_share": 0.147499,
+        "subset_share": 0.1476
+      },
+      "information_extraction": {
+        "pool_examples": 1436,
+        "quota": 486,
+        "selected_examples": 486,
+        "pool_share": 0.097204,
+        "subset_share": 0.0972
+      },
+      "open_qa": {
+        "pool_examples": 3729,
+        "quota": 1262,
+        "selected_examples": 1262,
+        "pool_share": 0.25242,
+        "subset_share": 0.2524
+      },
+      "summarization": {
+        "pool_examples": 1127,
+        "quota": 381,
+        "selected_examples": 381,
+        "pool_share": 0.076288,
+        "subset_share": 0.0762
+      }
+    }
+  },
+  "split_ratios": {
+    "train": 0.9,
+    "validation": 0.05,
+    "test": 0.05
+  },
+  "split_targets_exact": {
+    "train": 4500,
+    "validation": 250,
+    "test": 250
+  },
+  "split_grouping": {
+    "method": "union-find groups so related prompts never cross train/validation/test boundaries",
+    "by_normalized_instruction": true,
+    "by_near_duplicate_instruction": true,
+    "near_duplicate_instruction_jaccard": 0.8,
+    "identical_normalized_instruction_edges": 23,
+    "instruction_near_duplicate_edges": 185,
+    "num_groups": 4959,
+    "multi_member_groups": 19,
+    "max_group_size": 18,
+    "group_size_distribution": {
+      "1": 4940,
+      "2": 14,
+      "3": 3,
+      "5": 1,
+      "18": 1
+    }
+  },
+  "split_counts": {
+    "train": 4500,
+    "validation": 250,
+    "test": 250
+  },
+  "splits": {
+    "train": {
+      "file": "data/processed/train.jsonl",
+      "num_examples": 4500,
+      "target_ratio": 0.9,
+      "actual_ratio": 0.9,
+      "sha256": "351adcd1679feaa820b9db377a7328170cce0f445ca184a4978b78dc7b34d4e2",
+      "locked": false
+    },
+    "validation": {
+      "file": "data/processed/validation.jsonl",
+      "num_examples": 250,
+      "target_ratio": 0.05,
+      "actual_ratio": 0.05,
+      "sha256": "f1061f68418d2de580d69783b06539e61a98577587ed9cba9c6ce6283c5581fa",
+      "locked": false
+    },
+    "test": {
+      "file": "data/processed/test.jsonl",
+      "num_examples": 250,
+      "target_ratio": 0.05,
+      "actual_ratio": 0.05,
+      "sha256": "08b8f35ef21ebadccf7faf2479a348cf09d9ba560fbbd0d8a3497fc7034c8d4c",
+      "locked": true
+    }
+  },
+  "split_counts_total": 5000,
+  "test_split_locked": true,
+  "chat_template_decisions": {
+    "template_source": "tokenizer.apply_chat_template from AutoTokenizer.from_pretrained('Qwen/Qwen3-0.6B') — official model chat template",
+    "manual_special_token_construction": false,
+    "tokenizer_name": "Qwen/Qwen3-0.6B",
+    "enable_thinking": false,
+    "enable_thinking_rationale": "Matches training.yaml generation.enable_thinking=false and technical_decision.md; with enable_thinking=False the official template emits an empty <think>\\n\\n</think> block inside the generation prompt.",
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "chat_template_contains_generation_tags": false,
+    "assistant_tokens_mask_supported_by_template": false,
+    "user_message_format": {
+      "context_label": "Additional context:",
+      "context_separator": "\n\n",
+      "with_context_pattern": "{instruction}\n\nAdditional context:\\n{context}",
+      "without_context_rule": "If context is empty or whitespace-only after cleaning, user message = instruction only.",
+      "example_with_context": {
+        "instruction": "Explain machine learning.",
+        "context": "Explain it to a beginner.",
+        "user_message": "Explain machine learning.\n\nAdditional context:\nExplain it to a beginner."
+      }
+    },
+    "assistant_message_rule": "Assistant message content is the original response (only conservative whitespace hygiene from Step 4.1 applied; never rewritten or paraphrased).",
+    "prompt_rendering_call": "tokenizer.apply_chat_template([user], tokenize=True, add_generation_prompt=True, enable_thinking=False, return_dict=True)",
+    "full_rendering_call": "tokenizer.apply_chat_template([user, assistant], tokenize=True, add_generation_prompt=False, enable_thinking=False, return_dict=True)",
+    "loss_masking": {
+      "assistant_only_loss": true,
+      "ignore_index": -100,
+      "method": "Verify prompt input_ids are an exact prefix of full input_ids, then labels[:prompt_len] = -100 and labels[prompt_len:] = input_ids[prompt_len:].",
+      "supervised_tokens_description": "Assistant response tokens plus template closing tokens (eos_token '<|im_end|>' and the turn-ending newline); user prompt, user boundary tokens and empty think block are masked with -100.",
+      "padding_label_value": -100,
+      "collator": "src.data.formatting.SFTDataCollator (subclass of DataCollatorForSeq2Seq selecting only input_ids, attention_mask, labels)",
+      "trainer_remove_unused_columns_required": false,
+      "trainer_processing_class_argument": "tokenizer (processing_class=tokenizer, not tokenizer=, for transformers 5.27.1)"
+    }
+  },
+  "tokenization_settings": {
+    "tokenizer_name": "Qwen/Qwen3-0.6B",
+    "tokenizer_class": "Qwen2Tokenizer",
+    "tokenizer_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "vocab_size": 151643,
+    "vocab_size_with_added_tokens": 151669,
+    "model_max_length": 131072,
+    "bos_token": null,
+    "bos_token_id": null,
+    "eos_token": "<|im_end|>",
+    "eos_token_id": 151645,
+    "pad_token": "<|endoftext|>",
+    "pad_token_id": 151643,
+    "special_tokens_are_distinct": true,
+    "max_seq_length": 1024,
+    "overlength_policy_in_saved_splits": "drop_overlength_before_split (0 saved sequences exceed max_seq_length; 0 responses truncated)",
+    "truncation_applied_to_saved_data": false,
+    "padding_strategy": "dynamic per-batch padding via SFTDataCollator (DataCollatorForSeq2Seq, label_pad_token_id=-100)",
+    "add_special_tokens_explicitly_added_manually": false,
+    "sequence_length_stats_by_split": {
+      "train": {
+        "min": 20,
+        "mean": 171.89,
+        "median": 117.0,
+        "max": 1018,
+        "mean_prompt_tokens": 94.51,
+        "mean_supervised_tokens": 77.38
+      },
+      "validation": {
+        "min": 25,
+        "mean": 185.84,
+        "median": 133.0,
+        "max": 956,
+        "mean_prompt_tokens": 101.82,
+        "mean_supervised_tokens": 84.02
+      },
+      "test": {
+        "min": 26,
+        "mean": 153.4,
+        "median": 100.0,
+        "max": 897,
+        "mean_prompt_tokens": 89.08,
+        "mean_supervised_tokens": 64.32
+      }
+    }
+  },
+  "leakage_checks": {
+    "all_checks_passed": true,
+    "checked_before_saving_splits": true,
+    "checks": {
+      "split_field_matches_container": true,
+      "no_within_split_duplicate_ids": true,
+      "no_within_split_exact_pair_duplicates": true,
+      "no_within_split_normalized_pair_duplicates": true,
+      "no_cross_split_duplicate_ids": true,
+      "no_cross_split_exact_duplicate_pairs": true,
+      "no_cross_split_normalized_duplicate_pairs": true,
+      "no_cross_split_exact_triple_duplicates": true,
+      "no_cross_split_normalized_triple_duplicates": true,
+      "no_cross_split_exact_instructions": true,
+      "no_cross_split_normalized_instructions": true,
+      "no_cross_split_near_duplicate_instruction_response": true,
+      "no_cross_split_near_duplicate_instructions": true,
+      "test_split_locked_flag_true": true,
+      "train_file_path_is_not_test_file_path": true,
+      "validation_file_path_is_not_test_file_path": true,
+      "model_selection_metric_is_validation_eval_loss": true
+    },
+    "within_split_duplicate_counts": {
+      "train": {
+        "id": 0,
+        "exact_pair": 0,
+        "normalized_pair": 0,
+        "exact_triple": 0,
+        "normalized_triple": 0,
+        "exact_instruction": 18,
+        "normalized_instruction": 19
+      },
+      "validation": {
+        "id": 0,
+        "exact_pair": 0,
+        "normalized_pair": 0,
+        "exact_triple": 0,
+        "normalized_triple": 0,
+        "exact_instruction": 4,
+        "normalized_instruction": 4
+      },
+      "test": {
+        "id": 0,
+        "exact_pair": 0,
+        "normalized_pair": 0,
+        "exact_triple": 0,
+        "normalized_triple": 0,
+        "exact_instruction": 0,
+        "normalized_instruction": 0
+      }
+    },
+    "cross_split_overlaps": {
+      "train__vs__validation": {
+        "id": 0,
+        "exact_pair": 0,
+        "normalized_pair": 0,
+        "exact_triple": 0,
+        "normalized_triple": 0,
+        "exact_instruction": 0,
+        "normalized_instruction": 0
+      },
+      "train__vs__test": {
+        "id": 0,
+        "exact_pair": 0,
+        "normalized_pair": 0,
+        "exact_triple": 0,
+        "normalized_triple": 0,
+        "exact_instruction": 0,
+        "normalized_instruction": 0
+      },
+      "validation__vs__test": {
+        "id": 0,
+        "exact_pair": 0,
+        "normalized_pair": 0,
+        "exact_triple": 0,
+        "normalized_triple": 0,
+        "exact_instruction": 0,
+        "normalized_instruction": 0
+      }
+    },
+    "cross_split_near_duplicate_instruction_response_pairs": 0,
+    "cross_split_near_duplicate_instruction_pairs": 0,
+    "near_duplicate_detection_method": "word-4-gram shingle Jaccard >= 0.8 on normalized (instruction + response) and >= 0.8 on instruction-only (same shingle method as Phase 2 audit)",
+    "test_split_policy": {
+      "locked": true,
+      "train_usage": "LoRA supervised fine-tuning optimization (loss/backprop) ONLY.",
+      "validation_usage": "Validation loss for checkpoint selection (load_best_model_at_end on eval_loss), hyperparameter tuning and prompt/length decisions.",
+      "test_usage": "Final held-out evaluation ONLY (Phase 4 baseline comparison reference and Phase 7 one-time final comparison). Never used for training, gradient updates, model selection, prompt design, max_seq_length choice or hyperparameter tuning.",
+      "enforcement_in_repo": "configs/training.yaml training.paths.train_file and validation_file point to train.jsonl and validation.jsonl; test.jsonl is consumed only by evaluation scripts via evaluation.max_test_examples."
+    }
+  },
+  "package_versions": {
+    "python": "3.12.10",
+    "transformers": "5.27.1",
+    "tokenizers": "0.23.3",
+    "datasets": "5.2.0"
+  },
+  "verification": {
+    "all_passed": true,
+    "step_4_4_tokenization_verification_passed": true,
+    "step_4_5_loss_mask_verification_passed": true,
+    "num_representative_examples_checked": 10,
+    "all_saved_rows_audited": 5000,
+    "trainer_pipeline_verified_with_lora": true,
+    "long_sequence_handling_verified": true,
+    "verification_report_json": "data/interim/verification_report.json",
+    "verification_json_sha256": "1ed14dc56ce32fcb404c7f68054d63aef71144075b16420eec01cea23a68574b",
+    "human_readable_report": "reports/data_preparation_report.md",
+    "per_category_per_split_counts": {
+      "brainstorming": {
+        "train": 540,
+        "validation": 27,
+        "test": 29
+      },
+      "classification": {
+        "train": 652,
+        "validation": 39,
+        "test": 31
+      },
+      "closed_qa": {
+        "train": 528,
+        "validation": 26,
+        "test": 25
+      },
+      "creative_writing": {
+        "train": 217,
+        "validation": 12,
+        "test": 7
+      },
+      "general_qa": {
+        "train": 667,
+        "validation": 36,
+        "test": 35
+      },
+      "information_extraction": {
+        "train": 435,
+        "validation": 28,
+        "test": 23
+      },
+      "open_qa": {
+        "train": 1119,
+        "validation": 60,
+        "test": 83
+      },
+      "summarization": {
+        "train": 342,
+        "validation": 22,
+        "test": 17
+      }
+    }
+  }
+}

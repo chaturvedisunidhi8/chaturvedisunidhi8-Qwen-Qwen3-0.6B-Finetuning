@@ -1,0 +1,76 @@
+# Dataset download, cleaning, chat formatting and splits (Steps 4.1-4.8)
+dataset_name: "databricks/databricks-dolly-15k"
+dataset_revision: "main"            # Phase 2 records resolved commit SHA in data_manifest.json
+tokenizer_name: "Qwen/Qwen3-0.6B"   # Keep identical to model.name in training.yaml
+seed: 42
+
+# Starter subset target before splitting (within 3,000-5,000 reviewed examples guidance)
+max_curated_examples: 5000
+
+# Split strategy applied AFTER deduplication and over-length filtering
+split_ratios:
+  train: 0.90
+  validation: 0.05
+  test: 0.05
+test_split_locked: true
+
+# User message construction (Step 4.2):
+#   if context is non-empty: "{instruction}\n\n{context_label}\n{context}"
+#     e.g. "Explain machine learning.\n\nAdditional context:\nExplain it to a beginner."
+#   otherwise:               "{instruction}"
+# Assistant message content is always the original response (never rewritten).
+formatting:
+  context_label: "Additional context:"
+  context_separator: "\n\n"
+  enable_thinking: false            # verified Qwen3 option; consistent across train/eval/inference
+  assistant_only_loss: true         # prompt tokens masked with -100 (verified in Phase 1)
+
+# Conservative cleaning rules (exact removal counts logged in data_manifest.json)
+cleaning:
+  strip_outer_whitespace: true
+  collapse_inner_whitespace: false  # preserve meaningful newlines/indentation in lists and code
+  normalize_line_endings: true      # \r\n and \r -> \n
+  normalize_nbsp: true              # U+00A0 non-breaking space -> regular space
+  strip_trailing_line_spaces: true  # remove trailing spaces/tabs at end of each line only
+  max_consecutive_newlines: 2       # collapse 3+ consecutive newlines to at most 2
+  min_instruction_chars: 3
+  min_response_chars: 1
+  drop_empty_instruction: true
+  drop_empty_response: true
+  drop_empty_category: false        # keep category="unknown" if ever missing (checked in Phase 2)
+  remove_exact_duplicates: true     # duplicate key = normalized (instruction, context, response)
+
+# Near-duplicate (instruction, response) deduplication BEFORE splitting (keep 1 per cluster)
+near_duplicate_dedup:
+  enabled: true
+  jaccard_threshold: 0.8
+  shingle_size: 4
+  max_shingle_df: 100
+  min_shingle_overlap: 2
+  dedup_normalized_instruction_response_pairs: true
+
+# Length handling: never truncate assistant responses mid-answer in saved training data.
+# Full conversations exceeding max_seq_length are dropped BEFORE subset sampling/splitting.
+# encode_sft_example also supports runtime "truncate_prompt_left" / "raise" policies (tested separately).
+max_seq_length: 1024
+overlength_policy: "drop_overlength_before_split"
+
+# Split grouping to prevent identical or near-identical instructions crossing splits
+split_grouping:
+  by_normalized_instruction: true
+  by_near_duplicate_instruction: true
+  near_duplicate_instruction_jaccard: 0.8
+
+paths:
+  raw_dir: "data/raw"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+  cleaned_file: "data/interim/cleaned_dataset.jsonl"
+  cleaning_report_path: "data/interim/cleaning_report.json"
+  verification_report_path: "data/interim/verification_report.json"
+  preparation_report_path: "qwen3-text-finetuning/reports/data_preparation_report.md"
+  manifest_path: "data/processed/data_manifest.json"
+  stats_path: "data/processed/dataset_stats.json"
+  train_file: "data/processed/train.jsonl"
+  validation_file: "data/processed/validation.jsonl"
+  test_file: "data/processed/test.jsonl"

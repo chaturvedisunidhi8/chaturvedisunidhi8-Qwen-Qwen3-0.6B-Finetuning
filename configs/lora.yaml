@@ -1,0 +1,17 @@
+# Phase 6: LoRA adapter configuration (Hugging Face PEFT)
+# Target module names verified against Qwen3ForCausalLM on CPU in Phase 1.
+# lm_head and embed_tokens are intentionally excluded (embeddings are tied, vocab size 151,936).
+lora:
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  bias: "none"
+  task_type: "CAUSAL_LM"
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"

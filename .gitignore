@@ -1,0 +1,83 @@
+# Virtual environments
+.venv/
+venv/
+env/
+.python-version
+
+# Secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.toml
+.hf_token
+
+# Python / test / notebook caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Hugging Face and library caches (if redirected inside repo)
+.cache/
+hf_cache/
+huggingface/
+
+# Datasets: ignore downloaded/raw/interim/processed/test data, keep folder placeholders
+data/raw/*
+data/interim/*
+data/processed/*
+data/test/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!data/test/.gitkeep
+!data/processed/data_manifest.json
+!data/processed/dataset_stats.json
+
+# Model weights, adapters and training checkpoints
+outputs/*
+!outputs/.gitkeep
+!outputs/evaluation/
+!outputs/predictions/
+!outputs/logs/
+outputs/evaluation/*
+outputs/predictions/*
+outputs/logs/*
+!outputs/evaluation/.gitkeep
+!outputs/predictions/.gitkeep
+!outputs/logs/.gitkeep
+models/*
+!models/lora_adapter/
+models/lora_adapter/*
+!models/lora_adapter/.gitkeep
+checkpoints/
+checkpoints_*/
+runs/
+wandb/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+
+# Logs and archives
+/logs/
+*.log
+*.zip
+*.tar
+*.tar.gz
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

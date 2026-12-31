@@ -1,0 +1,64 @@
+model:
+  name: "Qwen/Qwen3-0.6B"
+  revision: "main"
+  trust_remote_code: false
+
+training:
+  output_dir: "/content/drive/MyDrive/Model_Fintuning/outputs/lora-run-01"
+  num_train_epochs: 1.0
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 8
+  learning_rate: 1.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_steps: 10
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  gradient_checkpointing: true
+  optim: "adamw_torch"
+  fp16: true
+  bf16: false
+  use_cpu: false
+  logging_steps: 10
+  eval_strategy: "epoch"
+  save_strategy: "epoch"
+  save_total_limit: 2
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+  report_to:
+    - "tensorboard"
+  seed: 42
+  data_seed: 42
+  remove_unused_columns: false
+
+generation:
+  max_new_tokens: 256
+  do_sample: false
+  temperature: null
+  top_p: null
+  repetition_penalty: 1.0
+  enable_thinking: false
+
+evaluation:
+  max_test_examples: 250
+  batch_size: 4
+  rubric:
+    - instruction_adherence
+    - correctness
+    - relevance
+    - completeness
+    - clarity
+    - unsupported_claims
+
+paths:
+  train_file: "data/processed/train.jsonl"
+  validation_file: "data/processed/validation.jsonl"
+  test_file: "data/processed/test.jsonl"
+  best_adapter_dir: "/content/drive/MyDrive/Model_Fintuning/outputs/lora-run-01/best_adapter"
+  baseline_outputs: "outputs/evaluation/baseline_outputs.jsonl"
+  finetuned_outputs: "outputs/evaluation/finetuned_outputs.jsonl"
+  comparison_outputs: "outputs/evaluation/comparison_outputs.jsonl"
+  baseline_report: "qwen3-text-finetuning/reports/baseline_report.md"
+  final_report: "qwen3-text-finetuning/reports/final_evaluation.md"
+  failure_cases_report: "qwen3-text-finetuning/reports/failure_cases.md"
